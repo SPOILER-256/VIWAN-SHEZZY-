@@ -6,7 +6,7 @@
 </div>
 
 <div align="center">
-  <img src="https://u.pone.rs/nvntykhl.jpeg" alt="JUNE X" height="350" style="border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 255, 204, 0.3);">
+  <img src="https://github.com/user-attachments/assets/b527ef4c-ec6b-4677-acb8-aa03fccd17f1" alt="VIWAN-SHEZZY" height="350" style="border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 255, 204, 0.3);">
 </div>
 
 ---
