@@ -1,0 +1,239 @@
+'use strict';
+
+/* Shared YouTube downloader for play/song/video. */
+const axios = require('axios');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFile } = require('child_process');
+const { promisify } = require('util');
+
+const execFileAsync = promisify(execFile);
+
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36';
+const PROVIDER_TIMEOUT = 15000;
+const BATCH_SIZE = 3;
+const MAX_MEDIA_BYTES = 60 * 1024 * 1024;
+
+const AUDIO_PROVIDERS = [
+  ({ u }) => `https://api.nexray.eu.cc/downloader/ytplay?q=${u}`,
+  ({ u }) => `https://apissupreme.vercel.app/media/ytmp3?apikey=supreme&url=${u}`,
+  ({ t }) => `https://api.nexray.eu.cc/downloader/ytplay?q=${t}`,
+  ({ t }) => `https://api.nexray.eu.cc/downloader/spotifyplay?q=${t}`
+];
+
+const VIDEO_PROVIDERS = [
+  ({ u }) => `https://apissupreme.vercel.app/media/ytmp4?apikey=supreme&url=${u}`
+];
+
+function extractYoutubeId(input) {
+  const match = String(input || '').match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/i
+  );
+  return match ? match[1] : '';
+}
+
+function buildContext(videoUrl, title) {
+  const cleanUrl = String(videoUrl || '');
+  const cleanTitle = String(title || '').slice(0, 120);
+  const id = extractYoutubeId(cleanUrl);
+  return {
+    rawUrl: cleanUrl,
+    rawTitle: cleanTitle,
+    id,
+    u: encodeURIComponent(cleanUrl),
+    t: encodeURIComponent(cleanTitle)
+  };
+}
+
+function providerList(kind) {
+  const custom = kind === 'audio' ? process.env.YT_API_AUDIO : process.env.YT_API_VIDEO;
+  const list = kind === 'audio' ? [...AUDIO_PROVIDERS] : [...VIDEO_PROVIDERS];
+  if (custom && (custom.includes('{url}') || custom.includes('{title}') || custom.includes('{id}'))) {
+    list.unshift(ctx =>
+      custom
+        .replaceAll('{url}', ctx.u)
+        .replaceAll('{title}', ctx.t)
+        .replaceAll('{id}', encodeURIComponent(ctx.id))
+    );
+  }
+  return list;
+}
+
+function pickMediaUrl(data) {
+  const found = [];
+  const walk = (node, key = '') => {
+    if (typeof node === 'string') {
+      const value = node.trim();
+      if (/^https?:\/\//i.test(value)) found.push({ key: String(key).toLowerCase(), url: value });
+    } else if (Array.isArray(node)) {
+      node.forEach(item => walk(item, key));
+    } else if (node && typeof node === 'object') {
+      Object.entries(node).forEach(([k, v]) => walk(v, k));
+    }
+  };
+  walk(data);
+
+  const bad = /\.(jpe?g|png|webp|gif)(\?|$)|ytimg\.com|youtube\.com\/watch|youtu\.be\//i;
+  const good = found.filter(f => !bad.test(f.url) && !/(thumbnail|thumb|cover|poster|image|preview)/i.test(f.key));
+  const rank = f =>
+    /download|^dl$|dlink/.test(f.key) ? 0 :
+    /mp3|mp4|audio|video|media|file/.test(f.key) ? 1 :
+    /url|link/.test(f.key) ? 2 : 3;
+  good.sort((a, b) => rank(a) - rank(b));
+  return good[0]?.url || null;
+}
+
+async function askProvider(build, ctx) {
+  const requestUrl = build(ctx);
+  const parsed = new URL(requestUrl);
+  const res = await axios.get(requestUrl, {
+    timeout: PROVIDER_TIMEOUT,
+    headers: { 'User-Agent': UA, Accept: 'application/json, text/plain, */*' }
+  });
+  const link = pickMediaUrl(res.data);
+  if (!link) throw new Error('no download link in the reply');
+  return { host: parsed.hostname, link, origin: parsed.origin };
+}
+
+async function fetchMedia(link, origin) {
+  const r = await axios.get(link, {
+    responseType: 'arraybuffer',
+    timeout: 120000,
+    maxContentLength: MAX_MEDIA_BYTES,
+    maxBodyLength: MAX_MEDIA_BYTES,
+    headers: { 'User-Agent': UA, Referer: `${origin || new URL(link).origin}/` }
+  });
+  const type = String(r.headers['content-type'] || '').toLowerCase();
+  const buf = Buffer.from(r.data);
+  if (/text\/html|application\/json/.test(type) || buf.length < 20000) {
+    throw new Error('download link did not return a media file');
+  }
+  const head = buf.subarray(0, 32).toString('utf8').toLowerCase();
+  if (head.includes('<html') || head.includes('{"error')) {
+    throw new Error('download link returned an error page');
+  }
+  return buf;
+}
+
+function hostOf(build, ctx) {
+  try {
+    return new URL(build(ctx)).hostname;
+  } catch {
+    return 'service';
+  }
+}
+
+async function downloadWithYtDlp(videoUrl, kind) {
+  if (!/^https?:\/\//i.test(videoUrl)) {
+    throw new Error('yt-dlp requires a YouTube URL');
+  }
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const outTemplate = path.join(os.tmpdir(), `arnex-${kind}-${stamp}.%(ext)s`);
+  const args = kind === 'audio'
+    ? [
+        '--no-playlist',
+        '--no-warnings',
+        '-f', 'bestaudio[ext=m4a]/bestaudio/best',
+        '-x',
+        '--audio-format', 'mp3',
+        '--audio-quality', '128K',
+        '-o', outTemplate,
+        videoUrl
+      ]
+    : [
+        '--no-playlist',
+        '--no-warnings',
+        '-f', 'best[ext=mp4][height<=720]/best[ext=mp4]/best',
+        '-o', outTemplate,
+        videoUrl
+      ];
+
+  try {
+    await execFileAsync('yt-dlp', args, { timeout: 120000, maxBuffer: 10 * 1024 * 1024 });
+    const prefix = `arnex-${kind}-${stamp}`;
+    const files = fs.readdirSync(os.tmpdir()).filter(f => f.startsWith(prefix) && !f.endsWith('.part'));
+    if (!files.length) throw new Error('yt-dlp produced no output file');
+
+    const chosen = path.join(os.tmpdir(), files[0]);
+    const stat = fs.statSync(chosen);
+    if (stat.size < 20000 || stat.size > MAX_MEDIA_BYTES) {
+      throw new Error(`yt-dlp output size invalid (${stat.size} bytes)`);
+    }
+    const buf = fs.readFileSync(chosen);
+    for (const f of files) {
+      try { fs.unlinkSync(path.join(os.tmpdir(), f)); } catch {}
+    }
+    return buf;
+  } catch (err) {
+    const prefix = `arnex-${kind}-${stamp}`;
+    try {
+      for (const f of fs.readdirSync(os.tmpdir())) {
+        if (f.startsWith(prefix)) fs.unlinkSync(path.join(os.tmpdir(), f));
+      }
+    } catch {}
+    throw new Error(`yt-dlp: ${err.code || err.message}`);
+  }
+}
+
+async function getYoutubeFile(videoUrl, kind, title) {
+  const ctx = buildContext(videoUrl, title);
+  const builders = providerList(kind);
+  const errors = [];
+
+  for (let i = 0; i < builders.length; i += BATCH_SIZE) {
+    const batch = builders.slice(i, i + BATCH_SIZE);
+    const results = await Promise.allSettled(batch.map(build => askProvider(build, ctx)));
+    for (let j = 0; j < results.length; j++) {
+      const result = results[j];
+      const host = hostOf(batch[j], ctx);
+      if (result.status === 'rejected') {
+        const msg = result.reason?.message || 'request failed';
+        console.log(`[${kind}] ${host} failed: ${msg}`);
+        errors.push(`${host}: ${msg}`);
+        continue;
+      }
+      try {
+        const buf = await fetchMedia(result.value.link, result.value.origin);
+        console.log(`[${kind}] ${result.value.host} worked`);
+        return buf;
+      } catch (e) {
+        console.log(`[${kind}] ${result.value.host} gave a bad file: ${e.message}`);
+        errors.push(`${result.value.host}: ${e.message}`);
+      }
+    }
+  }
+
+  try {
+    const buf = await downloadWithYtDlp(ctx.rawUrl, kind);
+    console.log(`[${kind}] yt-dlp worked`);
+    return buf;
+  } catch (e) {
+    console.log(`[${kind}] ${e.message}`);
+    errors.push(e.message);
+  }
+
+  throw new Error(`all download services failed (${errors.slice(-3).join(' | ') || 'no details'})`);
+}
+
+async function probeProviders() {
+  const ctx = buildContext('https://youtu.be/60ItHLz5WEA', 'Alan Walker Faded');
+  const lines = [];
+  for (const kind of ['audio', 'video']) {
+    const builders = providerList(kind);
+    const results = await Promise.allSettled(builders.map(build => askProvider(build, ctx)));
+    lines.push(kind === 'audio' ? '🎵 *Audio*' : '🎬 *Video*');
+    results.forEach((result, index) => {
+      const host = hostOf(builders[index], ctx);
+      lines.push(
+        result.status === 'fulfilled'
+          ? `✅ ${host}`
+          : `❌ ${host} — ${String(result.reason?.message || 'failed').slice(0, 60)}`
+      );
+    });
+    lines.push('');
+  }
+  return lines.join('\n').trim();
+}
+
+module.exports = { getYoutubeFile, probeProviders };

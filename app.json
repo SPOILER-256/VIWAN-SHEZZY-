@@ -1,0 +1,38 @@
+{
+  "name": "VIWAN-SHEZZY",
+  "description": "VIWAN-SHEZZY - WhatsApp MD Multi-Device Bot powered by Baileys",
+  "repository": "github.com/viwan-shezzy/Viwan-shezzy",
+  "logo": "",
+  "keywords": [
+    "whatsapp",
+    "baileys",
+    "bot",
+    "node",
+    "md",
+    "SPOILER"
+  ],
+  "stack": "heroku-26",
+  "buildpacks": [
+    {
+      "url": "https://github.com/heroku/heroku-buildpack-nodejs.git"
+    }
+  ],
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  },
+  "env": {
+    "SESSION_ID": {
+      "description": "VIWAN-SHEZZY session string. Primary format: VIWAN-SHEZZY:~; legacy formats including SPOILER:~, SPOILER-TECH :~, and Spoiler-x:~ are also accepted",
+      "required": false,
+      "value": ""
+    }
+  },
+  "addons": [
+    {
+      "plan": "heroku-postgresql"
+    }
+  ]
+}
