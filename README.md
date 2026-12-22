@@ -53,11 +53,8 @@
 
 | Method | Button |
 |:---|:---|
-| **Pairing Code 1** | <a href="https://pair1.junex.space/"><img src="https://img.shields.io/badge/Pair%20Method%201-00FFCC?style=for-the-badge&logo=whatsapp&logoColor=000000"/></a> |
-| **Pairing Code 2** | <a href="https://pair1.junex.space"><img src="https://img.shields.io/badge/Pair%20Method%202-00E5FF?style=for-the-badge&logo=whatsapp&logoColor=000000"/></a> |
-| **Scan QR Code** | <a href="https://burning-lorena-eminentbo-ede53cc1.koyeb.app/pair"><img src="https://img.shields.io/badge/Scan%20QR%20Code-7014F2?style=for-the-badge&logo=whatsapp&logoColor=white"/></a> |
-
-</div>
+| **Pairing Code 1** | <a href="https://viwan-shezzy.pairsite.space"><img src="https://img.shields.io/badge/Pair%20Method%201-00FFCC?style=for-the-badge&logo=whatsapp&logoColor=000000"/></a> |
+| **Pairing Code 2** | <a href="https://viwan-shezzy2.pairsite.space"><img src="https://img.shields.io/badge/Pair%20Method%202-00E5FF?style=for-the-badge&logo=whatsapp&logoColor=000000"/></a> |
 
 ---
 
