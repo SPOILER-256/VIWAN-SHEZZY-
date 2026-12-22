@@ -23,9 +23,9 @@
 
 | Action | Link |
 |:---|:---|
-| **Fork Repository** | <a href="https://github.com/viwan-shezzy/Viwan-shezzy/fork"><img src="https://img.shields.io/badge/Fork%20Repo-%2300FFCC.svg?style=for-the-badge&logo=github&logoColor=black"/></a> |
-| **Download ZIP** | <a href="https://github.com/viwan-shezzy/Viwan-shezzy/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Download-%2300E5FF.svg?style=for-the-badge&logo=github&logoColor=black"/></a> |
-| **Contact Owner** | <a href="https://wa.me/254700000000?text=Hello%20Viwan-Shezzy%20Owner"><img src="https://img.shields.io/badge/Contact%20Owner-FF007F?style=for-the-badge&logo=whatsapp&logoColor=white"/></a> |
+| **Fork Repository** | <a href="https://github.com/SPOILER-256/VIWAN-SHEZZY/fork"><img src="https://img.shields.io/badge/Fork%20Repo-%2300FFCC.svg?style=for-the-badge&logo=github&logoColor=black"/></a> |
+| **Download ZIP** | <a href="https://github.com/SPOILER-256/VIWAN-SHEZZY/archive/refs/heads/main.zip"><img src="https://img.shields.io/badge/Download-%2300E5FF.svg?style=for-the-badge&logo=github&logoColor=black"/></a> |
+| **Contact Owner** | <a href="https://wa.me/254142733317?text=Hello%20Viwan-Shezzy%20Owner"><img src="https://img.shields.io/badge/Contact%20Owner-FF007F?style=for-the-badge&logo=whatsapp&logoColor=white"/></a> |
 
 </div>
 
