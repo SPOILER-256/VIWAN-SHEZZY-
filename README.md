@@ -67,7 +67,7 @@
 
 | Platform | Link |
 |:---|:---|
-| **WhatsApp Group 1** | <a href="https://chat.whatsapp.com/CmLP9To3oaHCXu5Jx0e9zN?s=cl&p=a&iam=2"><img src="https://img.shields.io/badge/Join%20WhatsApp%201-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"/></a> |
+| **WhatsApp Group ** | <a href="https://chat.whatsapp.com/CmLP9To3oaHCXu5Jx0e9zN?s=cl&p=a&iam=2"><img src="https://img.shields.io/badge/Join%20WhatsApp%201-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"/></a> |
 | **WhatsApp CHANNEL** | <a href="https://whatsapp.com/channel/0029VbChWLcCRs1nIoOoyk2T"><img src="https://img.shields.io/badge/Join%20WhatsApp%202-00E5FF?style=for-the-badge&logo=whatsapp&logoColor=black"/></a> |
 | **Owner / Developer** | <a href="https://wa.me/254182896187?text=Hello%20Viwan-Shezzy%20Owner"><img src="https://img.shields.io/badge/Owner%20WhatsApp-FF007F?style=for-the-badge&logo=whatsapp&logoColor=white"/></a> |
 
