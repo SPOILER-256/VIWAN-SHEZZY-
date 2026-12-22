@@ -37,10 +37,10 @@
 
 | Platform | Button |
 |:---|:---|
-| **Heroku** | <a href="https://dashboard.heroku.com/new?template=https://github.com/viwan-shezzy/Viwan-shezzy"><img src="https://img.shields.io/badge/Deploy%20on%20Heroku-7014F2?style=for-the-badge&logo=heroku&logoColor=white"/></a> |
+| **Heroku** | <a href="https://dashboard.heroku.com/new?template=https://github.com/SPOILER-256/VIWAN-SHEZZY"><img src="https://img.shields.io/badge/Deploy%20on%20Heroku-7014F2?style=for-the-badge&logo=heroku&logoColor=white"/></a> |
 | **Railway** | <a href="https://railway.app/new"><img src="https://img.shields.io/badge/Deploy%20on%20Railway-00FFCC?style=for-the-badge&logo=railway&logoColor=000000"/></a> |
 | **Render** | <a href="https://render.com"><img src="https://img.shields.io/badge/Deploy%20on%20Render-00E5FF?style=for-the-badge&logo=render&logoColor=000000"/></a> |
-| **Koyeb (Docker)** | <a href="https://app.koyeb.com/deploy?type=git&repository=github.com/viwan-shezzy/Viwan-shezzy&branch=main&builder=dockerfile"><img src="https://img.shields.io/badge/Deploy%20on%20Koyeb-13131A?style=for-the-badge&logo=koyeb&logoColor=00FFCC"/></a> |
+| **Koyeb (Docker)** | <a href="https://app.koyeb.com/deploy?type=git&repository=github.com/SPOILER-256/VIWAN-SHEZZY&branch=main&builder=dockerfile"><img src="https://img.shields.io/badge/Deploy%20on%20Koyeb-13131A?style=for-the-badge&logo=koyeb&logoColor=00FFCC"/></a> |
 | **CypherXHost** | <a href="https://platform.cypherx.store/register?ref=REPLI2955E16C9A"><img src="https://img.shields.io/badge/Deploy%20on%20CypherX-0052FF?style=for-the-badge&logo=serverfault&logoColor=white"/></a> |
 
 </div>
@@ -73,5 +73,5 @@
 ---
 
 <div align="center">
-  <sub>Built with ❤️ by <a href="https://github.com/viwan-shezzy">SPOILER</a></sub>
+  <sub>Built with ❤️ by <a href="https://github.com/SPOILER-256">SPOILER</a></sub>
 </div>
